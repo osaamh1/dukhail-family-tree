@@ -87,6 +87,10 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .edit input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 .login{max-width:360px;display:grid;gap:12px}
 footer{color:var(--mute);font-size:13px;text-align:center}
+.adm{display:inline-block;margin-top:8px;color:var(--mute);opacity:.55;font-size:13px;text-decoration:none;padding:6px 10px}
+.adm:hover{opacity:1;text-decoration:underline}
+.back{color:var(--green);font-size:14px;text-decoration:none;display:inline-block;margin-bottom:14px}
+.headbtns{display:flex;gap:8px;flex-wrap:wrap}
 .row2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
 .done .pic{width:160px;height:160px;margin:0 auto 18px;border-radius:50%;padding:6px;background:conic-gradient(from 200deg,var(--gold),#f1d58a,var(--gold),#8a5f12,var(--gold));position:relative}
@@ -185,6 +189,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 </section>
 
 <section id="adminView" hidden>
+ <a href="#" class="back" id="backLink">→ الرجوع لصفحة إرسال الصور</a>
  <div id="login" class="login">
   <h2 style="font:700 26px 'Reem Kufi';color:var(--green);margin:0">لوحة المشرف</h2>
   <label>رمز الدخول<input type="password" id="code"></label>
@@ -192,14 +197,14 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   <button class="btn" id="enter" type="button">دخول</button>
  </div>
  <div id="board" hidden>
-  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button></div>
+  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
   <div class="cards" id="cards"></div>
  </div>
 </section>
 
 <p class="demo" id="demoNote" hidden>وضع تجريبي: الصور لا تُحفظ فعلياً حتى يُربط الموقع بقاعدة البيانات. رمز لوحة المشرف التجريبي 1234.</p>
 </div></main>
-<footer class="band">شجرة عائلة الدخيل</footer>
+<footer class="band">شجرة عائلة الدخيل<br><a href="#admin" class="adm" id="admLink">دخول المشرف</a></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -341,22 +346,34 @@ $("again").addEventListener("click", () => {
 let rows = [], adminCode = "";
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoUrl = r => r.url || `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${r.photo_path}`;
+const KEY = "dukhail-admin-code";
+const store = { get(){ try { return localStorage.getItem(KEY) || ""; } catch { return ""; } },
+  set(v){ try { localStorage.setItem(KEY, v); } catch {} }, del(){ try { localStorage.removeItem(KEY); } catch {} } };
 function route(){
   const a = location.hash === "#admin";
   $("adminView").hidden = !a; $("formView").hidden = a; $("doneView").hidden = true;
+  $("admLink").hidden = a;
+  if (a) { window.scrollTo(0,0); if (!adminCode && store.get()) login(store.get(), true); }
 }
-window.addEventListener("hashchange", route); route();
-$("enter").addEventListener("click", async () => {
-  const code = $("code").value.trim(); $("aerr").textContent = "";
-  if (DEMO) { if (code !== "1234") return $("aerr").textContent = "الرمز غير صحيح."; rows = demoRows; }
+async function login(code, silent){
+  $("aerr").textContent = "";
+  if (DEMO) { if (code !== "1234") { if (!silent) $("aerr").textContent = "الرمز غير صحيح."; return; } rows = demoRows; }
   else {
+    if (!sb) return $("aerr").textContent = "تعذّر الاتصال، حدّث الصفحة.";
     const { data, error } = await sb.rpc("family_admin_list", { code });
-    if (error) return $("aerr").textContent = "الرمز غير صحيح.";
+    if (error) { store.del(); if (!silent) $("aerr").textContent = "الرمز غير صحيح."; return; }
     rows = data || [];
   }
-  adminCode = code;
+  adminCode = code; store.set(code);
   $("login").hidden = true; $("board").hidden = false; render();
+}
+$("enter").addEventListener("click", () => login($("code").value.trim(), false));
+$("logout").addEventListener("click", () => {
+  store.del(); adminCode = ""; rows = []; $("code").value = "";
+  $("board").hidden = true; $("login").hidden = false;
 });
+$("backLink").addEventListener("click", e => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
+window.addEventListener("hashchange", route); route();
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
 function render(){
   $("count").textContent = `الصور المستلمة (${rows.length})`;
