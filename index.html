@@ -79,6 +79,11 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .card img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--gold)}
 .card b{display:block;margin-top:8px;font-size:15px;line-height:1.4}
 .card span{color:var(--gold);font-size:14px}
+.card{position:relative}
+.card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.pick{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);cursor:pointer}
+.pick input{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
+.selinfo{color:var(--mute);font-size:14px;margin:-8px 0 14px}
 .acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 .mini{font:500 13px "IBM Plex Sans Arabic",sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
 .mini.del{border-color:#b42318;color:#b42318}
@@ -197,7 +202,8 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   <button class="btn" id="enter" type="button">دخول</button>
  </div>
  <div id="board" hidden>
-  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
+  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn ghost" id="selAll" type="button">تحديد الكل</button><button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
+  <p class="selinfo" id="selInfo">حدد صوراً معيّنة لحفظها، أو احفظ الكل مباشرة.</p>
   <div class="cards" id="cards"></div>
  </div>
 </section>
@@ -333,7 +339,7 @@ $("f").addEventListener("submit", async e => {
   try {
     const blob = await exportBlob();
     if (DEMO) {
-      demoRows.unshift({first_name:first, father, grandfather:grand, kunya, family_name:family, url:URL.createObjectURL(blob), blob});
+      demoRows.unshift({id:String(Date.now()), first_name:first, father, grandfather:grand, kunya, family_name:family, url:URL.createObjectURL(blob), blob});
     } else {
       const path = crypto.randomUUID() + ".jpg";
       const up = await sb.storage.from(BUCKET).upload(path, blob, {contentType:"image/jpeg"});
@@ -356,6 +362,15 @@ $("again").addEventListener("click", () => {
 
 /* ===== لوحة المشرف: افتح الرابط مع ‎#admin في آخره ===== */
 let rows = [], adminCode = "", ready = null;
+const sel = new Set();
+const targets = () => sel.size ? rows.filter(r => sel.has(r.id)) : rows;
+function labels(){
+  const n = sel.size;
+  if (!ready) $("share").textContent = n ? `حفظ المحدد (${n}) في الصور` : "حفظ الكل في الصور";
+  $("zip").textContent = n ? `تحميل المحدد (${n}) ZIP` : "تحميل الكل (ZIP)";
+  $("selAll").textContent = n && n === rows.length ? "إلغاء التحديد" : "تحديد الكل";
+  $("selInfo").textContent = n ? `محدد ${n} من ${rows.length} صورة` : "حدد صوراً معيّنة لحفظها، أو احفظ الكل مباشرة.";
+}
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoUrl = r => r.url || `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${r.photo_path}`;
 const KEY = "dukhail-admin-code";
@@ -389,12 +404,25 @@ window.addEventListener("hashchange", route); route();
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
 function render(){
   $("count").textContent = `الصور المستلمة (${rows.length})`;
-  ready = null; if (!$("share").hidden) $("share").textContent = "حفظ الكل في الصور";
-  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card" data-i="${i}"><a href="${esc(photoUrl(r))}" target="_blank" rel="noopener" title="افتح الصورة كاملة"><img src="${esc(photoUrl(r))}" alt=""></a>
+  ready = null;
+  for (const id of [...sel]) if (!rows.some(r => r.id === id)) sel.delete(id);
+  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card${sel.has(r.id) ? " on" : ""}" data-i="${i}"><label class="pick" title="تحديد"><input type="checkbox" data-pick="${i}"${sel.has(r.id) ? " checked" : ""}></label><a href="${esc(photoUrl(r))}" target="_blank" rel="noopener" title="افتح الصورة كاملة"><img src="${esc(photoUrl(r))}" alt=""></a>
     <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather, r.family_name))}</b><span>${esc(r.kunya || "")}</span>
     <div class="acts"><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`).join("")
     : `<p style="color:var(--mute)">لم تصل صور بعد.</p>`;
+  labels();
 }
+$("cards").addEventListener("change", e => {
+  const cb = e.target.closest("[data-pick]"); if (!cb) return;
+  const r = rows[+cb.dataset.pick];
+  cb.checked ? sel.add(r.id) : sel.delete(r.id);
+  cb.closest(".card").classList.toggle("on", cb.checked);
+  ready = null; labels();
+});
+$("selAll").addEventListener("click", () => {
+  if (sel.size === rows.length) sel.clear(); else rows.forEach(r => sel.add(r.id));
+  render();
+});
 $("cards").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const card = b.closest(".card"), i = +card.dataset.i, r = rows[i], a = b.dataset.a;
@@ -425,9 +453,9 @@ $("cards").addEventListener("click", async e => {
 });
 /* تجهيز الصور كملفات بأسماء أصحابها */
 async function collect(btn){
-  const files = [], used = {};
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i]; btn.textContent = `جارٍ التجهيز ${i+1} من ${rows.length}`;
+  const files = [], used = {}, list = targets();
+  for (let i = 0; i < list.length; i++) {
+    const r = list[i]; btn.textContent = `جارٍ التجهيز ${i+1} من ${list.length}`;
     let name = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` - ${r.kunya}` : "");
     name = name.replace(/[\\/:*?"<>|]/g, "");
     used[name] = (used[name] || 0) + 1; if (used[name] > 1) name += ` (${used[name]})`;
@@ -449,7 +477,7 @@ $("share").addEventListener("click", async () => {
     return;
   }
   try { await navigator.share({ files: ready }); } catch {}
-  ready = null; btn.textContent = "حفظ الكل في الصور";
+  ready = null; labels();
 });
 $("zip").addEventListener("click", async () => {
   if (!rows.length || !window.JSZip) return;
@@ -459,7 +487,7 @@ $("zip").addEventListener("click", async () => {
   files.forEach(f => zip.file(f.name, f, { compression: "STORE" }));
   const out = await zip.generateAsync({ type: "blob" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = "صور شجرة عائلة الدخيل.zip"; a.click();
-  btn.disabled = false; btn.textContent = "تحميل الكل (ZIP)";
+  btn.disabled = false; labels();
 });
 
 draw(); plate();
