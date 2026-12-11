@@ -4,8 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>صور عائلة الدخيل</title>
-<meta name="claude:search" content="صفحة لجمع صور أفراد العائلة لشجرة العائلة. يكتب الشخص اسمه واسم أبيه وجده وكنيته ويرفع صورته ويقصها في إطار دائري يتدلى من غصن. فيها لوحة للمشرف تعرض الصور المرفوعة وتحمّلها في ملف مضغوط مسمّاة بأسماء أصحابها. تشبه نموذج تسجيل أو استمارة رفع صور.">
+<meta name="claude:search" content="صفحة لجمع صور أفراد العائلة لشجرة العائلة. يكتب الشخص اسمه واسم أبيه وجده وعائلته وكنيته، أو يرسل صورة قريب له، ويقص الصورة في إطار دائري يتدلى من غصن. فيها لوحة للمشرف للبحث والفرز وتعليم الصور المرفوعة وكشف المكرر وتحميلها مسمّاة بأسماء أصحابها. تشبه استمارة رفع صور.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="أرسل صورتك لتظهر في شجرة عائلة الدخيل">
+<meta property="og:type" content="website">
+<meta property="og:title" content="صور عائلة الدخيل">
+<meta property="og:description" content="أرسل صورتك لتظهر في شجرة العائلة">
+<meta property="og:url" content="https://osaamh1.github.io/dukhail-family-tree/">
+<meta property="og:image" content="https://osaamh1.github.io/dukhail-family-tree/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ar_SA">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14532d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -83,7 +94,32 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .card.on{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
 .pick{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);cursor:pointer}
 .pick input{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
-.selinfo{color:var(--mute);font-size:14px;margin:-8px 0 14px}
+.selinfo{color:var(--mute);font-size:14px;margin:0 0 14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tools input,.tools select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
+.tools input{flex:1 1 220px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:500 14px "IBM Plex Sans Arabic",sans-serif;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button b{font-weight:700;color:var(--mute);margin-inline-start:4px}
+.tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+.tabs button.on b{color:#fff}
+.bar{margin-bottom:8px}
+.bar .btn{min-height:44px;font-size:15px;padding:10px 16px}
+.badges{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--mute)}
+.badge.dup{background:#fdecea;border-color:#f3b4ad;color:#b42318}
+.badge.ok{background:color-mix(in srgb,var(--green) 14%,transparent);border-color:var(--green);color:var(--green)}
+.card .by{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.card.up img{opacity:.55}
+.mini.mark{border-color:var(--gold);color:var(--gold)}
+.mini.mark.isup{background:var(--green);border-color:var(--green);color:#fff}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.who label{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--panel);font-size:15px;text-align:center}
+.who input{position:absolute;opacity:0;pointer-events:none}
+.who label:has(input:checked){border-color:var(--green);background:color-mix(in srgb,var(--green) 10%,var(--bg));color:var(--green);font-weight:700}
+.who label:focus-within{outline:2px solid var(--green);outline-offset:2px}
+.other{display:grid;gap:12px;padding:14px;border-radius:12px;background:var(--panel);border:1px dashed var(--line)}
+.rip{display:block;color:var(--mute);font-size:14px;font-weight:500}
 .acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
 .mini{font:500 13px "IBM Plex Sans Arabic",sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
 .mini.del{border-color:#b42318;color:#b42318}
@@ -157,12 +193,20 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    </svg>
    <div class="medal"><canvas id="cv" width="600" height="600" aria-label="معاينة الصورة، اسحبها لتعديل موضعها"></canvas></div>
   </div>
-  <div class="plate"><b id="pName">اسمك هنا</b><span id="pKunya"></span></div>
+  <div class="plate"><b id="pName">اسمك هنا</b><span id="pKunya"></span><span class="rip" id="pRip" hidden>رحمه الله</span></div>
   <div class="zoom" id="zoomBox" hidden><span>تصغير</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="تكبير الصورة"><span>تكبير</span></div>
   <p class="hint" id="hint">هكذا ستظهر صورتك في الشجرة</p>
  </div>
 
  <form id="f" novalidate>
+  <div class="who" role="radiogroup" aria-label="لمن الصورة">
+   <label><input type="radio" name="who" value="me" checked>صورتي أنا</label>
+   <label><input type="radio" name="who" value="other">صورة لقريب</label>
+  </div>
+  <div class="other" id="otherBox" hidden>
+   <label>اسمك أنت (المُرسِل)<input type="text" id="sender" placeholder="مثلاً: أسامة بن عبدالله"></label>
+   <label class="agree"><input type="checkbox" id="dead"><span>متوفى رحمه الله</span></label>
+  </div>
   <div class="row3">
    <label>الاسم<input type="text" id="first" autocomplete="given-name" placeholder="محمد" required></label>
    <label>اسم الأب<input type="text" id="father" placeholder="عبدالله" required></label>
@@ -179,7 +223,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   </div>
   <button type="button" class="btn ghost cam" id="camBtn">📷 صوّر الآن بالكاميرا</button>
   <input type="file" id="camFile" accept="image/*" capture="user" hidden>
-  <label class="agree"><input type="checkbox" id="ok"><span>أوافق على استخدام صورتي في شجرة عائلة الدخيل</span></label>
+  <label class="agree"><input type="checkbox" id="ok"><span id="okText">أوافق على استخدام صورتي في شجرة عائلة الدخيل</span></label>
   <p class="err" id="err"></p>
   <button class="btn" id="send" type="submit">إرسال الصورة</button>
  </form>
@@ -187,7 +231,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 
 <section id="doneView" class="done" hidden>
  <div class="pic"><img id="donePic" alt=""><span class="tick">✓</span></div>
- <h2>وصلت صورتك، جزاك الله خيراً</h2>
+ <h2 id="doneTitle">وصلت صورتك، جزاك الله خيراً</h2>
  <p id="doneName" style="font-weight:700;color:var(--green);margin:0 0 4px"></p>
  <p>ستُضاف إلى شجرة عائلة الدخيل قريباً.</p>
  <button class="btn ghost" id="again" type="button">إضافة شخص آخر</button>
@@ -202,8 +246,24 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   <button class="btn" id="enter" type="button">دخول</button>
  </div>
  <div id="board" hidden>
-  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn ghost" id="selAll" type="button">تحديد الكل</button><button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
-  <p class="selinfo" id="selInfo">حدد صوراً معيّنة لحفظها، أو احفظ الكل مباشرة.</p>
+  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><button class="btn ghost" id="logout" type="button">خروج</button></div>
+  <div class="tools">
+   <input type="search" id="q" placeholder="ابحث بالاسم أو الكنية" aria-label="بحث">
+   <select id="sort" aria-label="الترتيب"><option value="new">الأحدث أولاً</option><option value="old">الأقدم أولاً</option><option value="name">أبجدياً</option></select>
+  </div>
+  <div class="tabs" id="tabs" role="tablist">
+   <button type="button" data-t="all" class="on">الكل <b>0</b></button>
+   <button type="button" data-t="todo">لم تُرفع <b>0</b></button>
+   <button type="button" data-t="done">رُفعت للتطبيق <b>0</b></button>
+   <button type="button" data-t="dup">مكررة <b>0</b></button>
+  </div>
+  <div class="headbtns bar">
+   <button class="btn ghost" id="selAll" type="button">تحديد الكل</button>
+   <button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button>
+   <button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button>
+   <button class="btn ghost" id="markSel" type="button" hidden>تعليم المحدد كمرفوع</button>
+  </div>
+  <p class="selinfo" id="selInfo"></p>
   <div class="cards" id="cards"></div>
  </div>
 </section>
@@ -231,12 +291,27 @@ const demoRows = [];
 if (DEMO) $("demoNote").hidden = false;
 
 const fullName = (a,b,c,f) => { const n = [a,b,c].filter(Boolean).join(" بن "); return n ? (f ? n + " " + f : n) : ""; };
+const forOther = () => document.querySelector('input[name="who"]:checked').value === "other";
 function plate(){
   const n = fullName($("first").value.trim(), $("father").value.trim(), $("grand").value.trim(), $("family").value.trim());
-  $("pName").textContent = n || "اسمك هنا";
+  $("pName").textContent = n || (forOther() ? "اسمه هنا" : "اسمك هنا");
   $("pKunya").textContent = $("kunya").value.trim();
+  $("pRip").hidden = !(forOther() && $("dead").checked);
 }
 ["first","father","grand","kunya","family"].forEach(id => $(id).addEventListener("input", plate));
+function whoMode(){
+  const o = forOther();
+  $("otherBox").hidden = !o;
+  if (!o) $("dead").checked = false;
+  $("okText").textContent = o ? "أُقرّ بأن لدي إذناً من أهله بإرسال هذه الصورة لشجرة عائلة الدخيل" : "أوافق على استخدام صورتي في شجرة عائلة الدخيل";
+  if (!img) $("dropT").textContent = o ? "اختر صورته" : "اختر صورتك";
+  $("hint").textContent = img ? "اسحب الصورة لضبط الوجه في المنتصف" : (o ? "هكذا ستظهر صورته في الشجرة" : "هكذا ستظهر صورتك في الشجرة");
+  $("camBtn").textContent = o ? "📷 صوّر صورته الآن" : "📷 صوّر الآن بالكاميرا";
+  $("camFile").setAttribute("capture", o ? "environment" : "user");
+  plate();
+}
+document.querySelectorAll('input[name="who"]').forEach(r => r.addEventListener("change", whoMode));
+$("dead").addEventListener("change", plate);
 
 /* أوراق تتساقط في الترويسة */
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -334,42 +409,67 @@ $("f").addEventListener("submit", async e => {
   const err = $("err");
   if (!first || !father || !grand || !family) return err.textContent = "اكتب الاسم واسم الأب والجد والعائلة.";
   if (!img) return err.textContent = "اختر صورتك أولاً.";
+  const other = forOther(), sender = $("sender").value.trim(), dead = other && $("dead").checked;
+  if (other && !sender) return err.textContent = "اكتب اسمك أنت في خانة المُرسِل.";
   if (!$("ok").checked) return err.textContent = "ضع علامة الموافقة على استخدام الصورة.";
   err.textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال…";
   try {
     const blob = await exportBlob();
     if (DEMO) {
-      demoRows.unshift({id:String(Date.now()), first_name:first, father, grandfather:grand, kunya, family_name:family, url:URL.createObjectURL(blob), blob});
+      demoRows.unshift({id:String(Date.now()), first_name:first, father, grandfather:grand, kunya, family_name:family, submitted_by: other ? sender : null, deceased: dead, uploaded:false, created_at:new Date().toISOString(), url:URL.createObjectURL(blob), blob});
     } else {
       const path = crypto.randomUUID() + ".jpg";
       const up = await sb.storage.from(BUCKET).upload(path, blob, {contentType:"image/jpeg"});
       if (up.error) throw up.error;
-      const ins = await sb.from("family_members").insert({first_name:first, father, grandfather:grand, kunya:kunya || null, family_name:family, photo_path:path});
+      const ins = await sb.from("family_members").insert({first_name:first, father, grandfather:grand, kunya:kunya || null, family_name:family, submitted_by: other ? sender : null, deceased: dead, photo_path:path});
       if (ins.error) throw ins.error;
     }
     $("donePic").src = cv.toDataURL("image/jpeg", 0.8);
-    $("doneName").textContent = fullName(first, father, grand, family) + (kunya ? " — " + kunya : "");
+    $("doneName").textContent = fullName(first, father, grand, family) + (kunya ? " — " + kunya : "") + (dead ? " رحمه الله" : "");
+    $("doneTitle").textContent = other ? "وصلت الصورة، جزاك الله خيراً" : "وصلت صورتك، جزاك الله خيراً";
     $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0,0); burst();
   } catch (x) {
     err.textContent = "تعذّر الإرسال، تأكد من الاتصال وحاول مرة أخرى.";
   } finally { $("send").disabled = false; $("send").textContent = "إرسال الصورة"; }
 });
 $("again").addEventListener("click", () => {
-  $("f").reset(); img = null; plate(); draw(); $("zoomBox").hidden = true; drop.classList.remove("has");
-  $("dropT").textContent = "اختر صورتك"; $("hint").textContent = "هكذا ستظهر صورتك في الشجرة";
+  const keepOther = forOther(), keepSender = $("sender").value;
+  $("f").reset(); img = null; draw(); $("zoomBox").hidden = true; drop.classList.remove("has");
+  if (keepOther) { document.querySelector('input[name="who"][value="other"]').checked = true; $("sender").value = keepSender; }
+  whoMode();
   $("doneView").hidden = true; $("formView").hidden = false;
 });
 
-/* ===== لوحة المشرف: افتح الرابط مع ‎#admin في آخره ===== */
-let rows = [], adminCode = "", ready = null;
+/* ===== لوحة المشرف: رابط «دخول المشرف» أسفل الصفحة ===== */
+let rows = [], adminCode = "", ready = null, tab = "all";
 const sel = new Set();
-const targets = () => sel.size ? rows.filter(r => sel.has(r.id)) : rows;
+const byId = id => rows.find(r => r.id === id);
+const norm = s => String(s || "").replace(/\s+/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/عبد ?/g, "عبد");
+const keyOf = r => [r.first_name, r.father, r.grandfather, r.family_name].map(norm).join("|");
+function dupKeys(){
+  const c = {}; rows.forEach(r => { const k = keyOf(r); c[k] = (c[k] || 0) + 1; });
+  return new Set(Object.keys(c).filter(k => c[k] > 1));
+}
+function shown(){
+  const dk = dupKeys(), q = norm($("q").value);
+  let list = rows.filter(r => tab === "all" || (tab === "todo" && !r.uploaded) || (tab === "done" && r.uploaded) || (tab === "dup" && dk.has(keyOf(r))));
+  if (q) list = list.filter(r => norm(fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya || "") + (r.submitted_by || "")).includes(q));
+  const s = $("sort").value;
+  list = list.slice().sort((a, b) => s === "name" ? fullName(a.first_name, a.father, a.grandfather).localeCompare(fullName(b.first_name, b.father, b.grandfather), "ar")
+    : s === "old" ? String(a.created_at).localeCompare(String(b.created_at)) : String(b.created_at).localeCompare(String(a.created_at)));
+  if (tab === "dup") list.sort((a, b) => keyOf(a).localeCompare(keyOf(b)));
+  return list;
+}
+const targets = () => sel.size ? rows.filter(r => sel.has(r.id)) : shown();
 function labels(){
-  const n = sel.size;
-  if (!ready) $("share").textContent = n ? `حفظ المحدد (${n}) في الصور` : "حفظ الكل في الصور";
-  $("zip").textContent = n ? `تحميل المحدد (${n}) ZIP` : "تحميل الكل (ZIP)";
-  $("selAll").textContent = n && n === rows.length ? "إلغاء التحديد" : "تحديد الكل";
-  $("selInfo").textContent = n ? `محدد ${n} من ${rows.length} صورة` : "حدد صوراً معيّنة لحفظها، أو احفظ الكل مباشرة.";
+  const n = sel.size, all = tab === "all" && !$("q").value.trim();
+  const what = n ? `المحدد (${n})` : all ? "الكل" : `المعروض (${shown().length})`;
+  if (!ready) $("share").textContent = `حفظ ${what} في الصور`;
+  $("zip").textContent = `تحميل ${what} ZIP`;
+  const vis = shown();
+  $("selAll").textContent = vis.length && vis.every(r => sel.has(r.id)) ? "إلغاء التحديد" : "تحديد المعروض";
+  $("markSel").hidden = !n;
+  $("selInfo").textContent = n ? `محدد ${n} صورة — احفظها ثم علّمها كمرفوعة.` : "حدد صوراً معيّنة، أو احفظ المعروض مباشرة.";
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoUrl = r => r.url || `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${r.photo_path}`;
@@ -396,37 +496,78 @@ async function login(code, silent){
 }
 $("enter").addEventListener("click", () => login($("code").value.trim(), false));
 $("logout").addEventListener("click", () => {
-  store.del(); adminCode = ""; rows = []; $("code").value = "";
+  store.del(); adminCode = ""; rows = []; sel.clear(); $("code").value = "";
   $("board").hidden = true; $("login").hidden = false;
 });
 $("backLink").addEventListener("click", e => { e.preventDefault(); history.pushState(null, "", location.pathname); route(); });
 window.addEventListener("hashchange", route); route();
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
+
 function render(){
-  $("count").textContent = `الصور المستلمة (${rows.length})`;
   ready = null;
-  for (const id of [...sel]) if (!rows.some(r => r.id === id)) sel.delete(id);
-  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card${sel.has(r.id) ? " on" : ""}" data-i="${i}"><label class="pick" title="تحديد"><input type="checkbox" data-pick="${i}"${sel.has(r.id) ? " checked" : ""}></label><a href="${esc(photoUrl(r))}" target="_blank" rel="noopener" title="افتح الصورة كاملة"><img src="${esc(photoUrl(r))}" alt=""></a>
+  for (const id of [...sel]) if (!byId(id)) sel.delete(id);
+  const dk = dupKeys(), up = rows.filter(r => r.uploaded).length;
+  $("count").textContent = `الصور المستلمة (${rows.length})`;
+  const counts = { all: rows.length, todo: rows.length - up, done: up, dup: rows.filter(r => dk.has(keyOf(r))).length };
+  $("tabs").querySelectorAll("button").forEach(b => { b.classList.toggle("on", b.dataset.t === tab); b.querySelector("b").textContent = counts[b.dataset.t]; });
+  const list = shown();
+  $("cards").innerHTML = list.length ? list.map(r => {
+    const on = sel.has(r.id), id = esc(r.id);
+    return `<div class="card${on ? " on" : ""}${r.uploaded ? " up" : ""}" data-id="${id}">
+    <label class="pick" title="تحديد"><input type="checkbox" data-pick${on ? " checked" : ""}></label>
+    <a href="${esc(photoUrl(r))}" target="_blank" rel="noopener" title="افتح الصورة كاملة"><img src="${esc(photoUrl(r))}" alt="" loading="lazy"></a>
     <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather, r.family_name))}</b><span>${esc(r.kunya || "")}</span>
-    <div class="acts"><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`).join("")
-    : `<p style="color:var(--mute)">لم تصل صور بعد.</p>`;
+    <div class="badges">${r.deceased ? `<span class="badge">رحمه الله</span>` : ""}${dk.has(keyOf(r)) ? `<span class="badge dup">مكرر</span>` : ""}${r.uploaded ? `<span class="badge ok">رُفعت ✓</span>` : ""}</div>
+    ${r.submitted_by ? `<span class="by">أرسلها: ${esc(r.submitted_by)}</span>` : ""}
+    <div class="acts"><button type="button" class="mini mark${r.uploaded ? " isup" : ""}" data-a="mark">${r.uploaded ? "✓ مرفوعة" : "تعليم كمرفوعة"}</button>
+    <button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`;
+  }).join("") : `<p style="color:var(--mute)">${rows.length ? "لا توجد صور هنا." : "لم تصل صور بعد."}</p>`;
   labels();
 }
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (!b) return; tab = b.dataset.t; render(); });
+$("q").addEventListener("input", render);
+$("sort").addEventListener("change", render);
 $("cards").addEventListener("change", e => {
   const cb = e.target.closest("[data-pick]"); if (!cb) return;
-  const r = rows[+cb.dataset.pick];
-  cb.checked ? sel.add(r.id) : sel.delete(r.id);
-  cb.closest(".card").classList.toggle("on", cb.checked);
+  const card = cb.closest(".card"), id = card.dataset.id;
+  cb.checked ? sel.add(id) : sel.delete(id);
+  card.classList.toggle("on", cb.checked);
   ready = null; labels();
 });
 $("selAll").addEventListener("click", () => {
-  if (sel.size === rows.length) sel.clear(); else rows.forEach(r => sel.add(r.id));
+  const vis = shown();
+  if (vis.length && vis.every(r => sel.has(r.id))) vis.forEach(r => sel.delete(r.id)); else vis.forEach(r => sel.add(r.id));
   render();
 });
+async function mark(list, val){
+  for (const r of list) {
+    if (!DEMO) { const { error } = await sb.rpc("family_admin_mark", { code: adminCode, row_id: r.id, val }); if (error) throw error; }
+    r.uploaded = val;
+  }
+}
+$("markSel").addEventListener("click", async () => {
+  const b = $("markSel"), list = rows.filter(r => sel.has(r.id));
+  b.disabled = true; b.textContent = "جارٍ التعليم…";
+  try { await mark(list, true); sel.clear(); } catch { b.textContent = "تعذّر، حاول مرة ثانية"; b.disabled = false; return; }
+  b.disabled = false; b.textContent = "تعليم المحدد كمرفوع"; render();
+});
+async function removePhoto(r){
+  if (DEMO) return;
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/family-delete`, {
+    method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY },
+    body: JSON.stringify({ code: adminCode, id: r.id })
+  });
+  if (!res.ok) throw new Error("delete");
+}
 $("cards").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
-  const card = b.closest(".card"), i = +card.dataset.i, r = rows[i], a = b.dataset.a;
-  if (a === "edit") {
+  const card = b.closest(".card"), r = byId(card.dataset.id), a = b.dataset.a;
+  if (!r) return;
+  if (a === "mark") {
+    b.disabled = true;
+    try { await mark([r], !r.uploaded); } catch { b.textContent = "تعذّر"; b.disabled = false; return; }
+    render();
+  } else if (a === "edit") {
     card.querySelector(".view").innerHTML = `<div class="edit">
       <input type="text" data-f="first_name" placeholder="الاسم"><input type="text" data-f="father" placeholder="اسم الأب">
       <input type="text" data-f="grandfather" placeholder="اسم الجد"><input type="text" data-f="family_name" placeholder="العائلة"><input type="text" data-f="kunya" placeholder="الكنية">
@@ -442,13 +583,11 @@ $("cards").addEventListener("click", async e => {
     }
     Object.assign(r, v); render();
   } else if (a === "del") {
-    b.textContent = "متأكد؟"; b.dataset.a = "del2";
+    b.textContent = "متأكد؟ تُحذف نهائياً"; b.dataset.a = "del2";
   } else if (a === "del2") {
-    if (!DEMO) {
-      const { error } = await sb.rpc("family_admin_delete", { code: adminCode, row_id: r.id });
-      if (error) return b.textContent = "تعذّر الحذف";
-    }
-    rows.splice(i, 1); render();
+    b.disabled = true; b.textContent = "جارٍ الحذف…";
+    try { await removePhoto(r); } catch { b.textContent = "تعذّر الحذف"; b.disabled = false; return; }
+    rows.splice(rows.indexOf(r), 1); sel.delete(r.id); render();
   }
 });
 /* تجهيز الصور كملفات بأسماء أصحابها */
@@ -469,7 +608,7 @@ const canShareFiles = (() => { try { return !!navigator.canShare && navigator.ca
 if (canShareFiles && matchMedia("(pointer: coarse)").matches) $("share").hidden = false;
 $("share").addEventListener("click", async () => {
   const btn = $("share");
-  if (!rows.length) return;
+  if (!targets().length) return;
   if (!ready) {
     btn.disabled = true;
     try { ready = await collect(btn); } catch { btn.textContent = "تعذّر التجهيز، حاول مرة ثانية"; btn.disabled = false; return; }
@@ -480,14 +619,16 @@ $("share").addEventListener("click", async () => {
   ready = null; labels();
 });
 $("zip").addEventListener("click", async () => {
-  if (!rows.length || !window.JSZip) return;
+  if (!targets().length || !window.JSZip) return;
   const btn = $("zip"); btn.disabled = true;
-  const zip = new JSZip();
-  const files = await collect(btn);
-  files.forEach(f => zip.file(f.name, f, { compression: "STORE" }));
-  const out = await zip.generateAsync({ type: "blob" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = "صور شجرة عائلة الدخيل.zip"; a.click();
-  btn.disabled = false; labels();
+  try {
+    const zip = new JSZip();
+    const files = await collect(btn);
+    files.forEach(f => zip.file(f.name, f, { compression: "STORE" }));
+    const out = await zip.generateAsync({ type: "blob" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = "صور عائلة الدخيل.zip"; a.click();
+  } catch { btn.textContent = "تعذّر التحميل"; }
+  btn.disabled = false; setTimeout(labels, 1500);
 });
 
 draw(); plate();
