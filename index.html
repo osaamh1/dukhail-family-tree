@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>صور شجرة العائلة</title>
+<meta name="claude:search" content="صفحة لجمع صور أفراد العائلة لشجرة العائلة. يكتب الشخص اسمه واسم أبيه وجده وكنيته ويرفع صورته ويقصها في إطار دائري يتدلى من غصن. فيها لوحة للمشرف تعرض الصور المرفوعة وتحمّلها في ملف مضغوط مسمّاة بأسماء أصحابها. تشبه نموذج تسجيل أو استمارة رفع صور.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, warm family occasion
+   IDEA a family-tree medallion: each person a framed portrait hanging from the family branch
+   PICTURE the live medallion on a drawn branch, showing the cropped photo and name plate as it will appear
+   COLOUR white ground, deep palm green, olive leaf, brass gold accent
+   TYPE Reem Kufi display + IBM Plex Sans Arabic
+   LAYOUT laptop: title row, then medallion (right) beside form (left); phone: title, medallion, form */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a12);--ink:light-dark(#10241a,#eaf2ec);--mute:light-dark(#566b5f,#a9bcb0);--green:light-dark(#14532d,#3f9c63);--leaf:light-dark(#5f8a3a,#86b35b);--gold:light-dark(#b07d1f,#d9a640);--panel:light-dark(#f3f7f2,#132a1d);--line:light-dark(#d3dfd5,#24432f);--field:light-dark(#ffffff,#0f2217)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+.top{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.top h1{font:700 clamp(32px,5vw,48px)/1.1 "Reem Kufi",sans-serif;margin:0}
+.top p{margin:8px 0 0;opacity:.88;max-width:60ch}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.stage{position:sticky;top:16px}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center}
+.tree{width:100%;max-width:360px;position:relative}
+.tree svg.branch{width:100%;height:auto;display:block}
+.medal{position:absolute;left:50%;top:27%;width:58%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;padding:7px;background:conic-gradient(from 200deg,var(--gold),#f1d58a,var(--gold),#8a5f12,var(--gold));box-shadow:0 6px 0 color-mix(in srgb,var(--green) 25%,transparent)}
+.medal canvas{width:100%;height:100%;border-radius:50%;display:block;background:var(--field);touch-action:none;cursor:grab}
+.medal canvas:active{cursor:grabbing}
+.plate{margin-top:-6px;text-align:center}
+.plate b{display:block;font:700 22px/1.3 "Reem Kufi",sans-serif;color:var(--green)}
+.plate span{color:var(--gold);font-weight:700}
+.zoom{width:100%;max-width:320px;margin-top:14px;display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.zoom input{flex:1;accent-color:var(--green)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0;text-align:center}
+form{display:grid;gap:16px}
+.row3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:480px){.row3{grid-template-columns:minmax(0,1fr)}}
+label{font-weight:500;font-size:15px;display:grid;gap:6px}
+label small{color:var(--mute);font-weight:400}
+input[type=text],input[type=password]{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);width:100%}
+input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 20%,transparent)}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--panel);transition:border-color .2s}
+.drop:hover,.drop.over{border-color:var(--green)}
+.drop strong{display:block;color:var(--green);font-size:17px}
+.drop small{color:var(--mute)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.agree input{width:20px;height:20px;margin-top:3px;accent-color:var(--green);flex:none}
+.btn{font:700 17px "IBM Plex Sans Arabic",sans-serif;padding:14px 20px;min-height:50px;border:0;border-radius:12px;background:var(--green);color:#fff;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+.err{color:#b42318;font-size:14px;min-height:1em;margin:0}
+.done{text-align:center;padding:28px 10px}
+.done h2{font:700 30px/1.2 "Reem Kufi",sans-serif;color:var(--green);margin:0 0 8px}
+.demo{font-size:13px;color:var(--mute);text-align:center;margin-top:18px}
+.admin-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.admin-head h2{font:700 28px "Reem Kufi",sans-serif;margin:0;color:var(--green)}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.card img{width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid var(--gold)}
+.card b{display:block;margin-top:8px;font-size:15px;line-height:1.4}
+.card span{color:var(--gold);font-size:14px}
+.acts{display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.mini{font:500 13px "IBM Plex Sans Arabic",sans-serif;padding:6px 12px;border-radius:8px;border:1px solid var(--green);background:transparent;color:var(--green);cursor:pointer}
+.mini.del{border-color:#b42318;color:#b42318}
+.mini.ghost2{border-color:var(--line);color:var(--mute)}
+.edit{display:grid;gap:6px;margin-top:8px}
+.edit input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
+.login{max-width:360px;display:grid;gap:12px}
+footer{color:var(--mute);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.medal{animation:sway 5s ease-in-out infinite;transform-origin:50% -40%}@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg)}}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1>شجرة عائلة الدخيل</h1>
+<p>نجمع صور أفراد العائلة لتظهر في شجرة العائلة. اكتب اسمك وكنيتك وارفع صورة واضحة لوجهك.</p>
+</div></header>
+
+<main class="band"><div class="wrap">
+
+<section id="formView" class="grid">
+ <div class="stage">
+  <div class="tree">
+   <svg class="branch" viewBox="0 0 360 400" aria-hidden="true">
+    <path d="M-10 40 C80 20 140 70 210 48 S330 18 370 34" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round"/>
+    <path d="M120 52 C130 30 150 18 170 14" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>
+    <g fill="var(--leaf)">
+     <path d="M40 30c10-20 34-22 42-14-8 14-28 22-42 14z"/>
+     <path d="M168 14c14-14 38-8 42 4-12 8-32 8-42-4z"/>
+     <path d="M262 30c6-22 30-30 40-22-4 16-24 28-40 22z"/>
+     <path d="M300 44c18-4 38 10 36 22-14 2-32-8-36-22z" opacity=".75"/>
+     <path d="M80 52c16 2 28 20 22 30-14-2-24-16-22-30z" opacity=".75"/>
+    </g>
+    <path d="M180 50 V108" stroke="var(--gold)" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/>
+   </svg>
+   <div class="medal"><canvas id="cv" width="600" height="600" aria-label="معاينة الصورة، اسحبها لتعديل موضعها"></canvas></div>
+  </div>
+  <div class="plate"><b id="pName">اسمك هنا</b><span id="pKunya"></span></div>
+  <div class="zoom" id="zoomBox" hidden><span>تصغير</span><input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="تكبير الصورة"><span>تكبير</span></div>
+  <p class="hint" id="hint">هكذا ستظهر صورتك في الشجرة</p>
+ </div>
+
+ <form id="f" novalidate>
+  <div class="row3">
+   <label>الاسم<input type="text" id="first" autocomplete="given-name" placeholder="محمد" required></label>
+   <label>اسم الأب<input type="text" id="father" placeholder="عبدالله" required></label>
+   <label>اسم الجد<input type="text" id="grand" placeholder="صالح" required></label>
+  </div>
+  <label>الكنية <small>(إن وُجدت)</small><input type="text" id="kunya" placeholder="أبو عبدالرحمن"></label>
+  <div class="drop" id="drop" tabindex="0" role="button">
+   <strong id="dropT">اختر صورتك</strong>
+   <small>صورة شخصية واضحة للوجه، من الجوال أو الكاميرا</small>
+   <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <label class="agree"><input type="checkbox" id="ok"><span>أوافق على استخدام صورتي في شجرة عائلة الدخيل</span></label>
+  <p class="err" id="err"></p>
+  <button class="btn" id="send" type="submit">إرسال الصورة</button>
+ </form>
+</section>
+
+<section id="doneView" class="done" hidden>
+ <h2>وصلت صورتك، جزاك الله خيراً</h2>
+ <p>ستُضاف إلى شجرة عائلة الدخيل قريباً.</p>
+ <button class="btn ghost" id="again" type="button">إضافة شخص آخر</button>
+</section>
+
+<section id="adminView" hidden>
+ <div id="login" class="login">
+  <h2 style="font:700 26px 'Reem Kufi';color:var(--green);margin:0">لوحة المشرف</h2>
+  <label>رمز الدخول<input type="password" id="code"></label>
+  <p class="err" id="aerr"></p>
+  <button class="btn" id="enter" type="button">دخول</button>
+ </div>
+ <div id="board" hidden>
+  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button></div>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<p class="demo" id="demoNote" hidden>وضع تجريبي: الصور لا تُحفظ فعلياً حتى يُربط الموقع بقاعدة البيانات. رمز لوحة المشرف التجريبي 1234.</p>
+</div></main>
+<footer class="band">شجرة عائلة الدخيل</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ===== الإعداد: ضع بيانات مشروع Supabase هنا ===== */
+const SUPABASE_URL = "https://nwdmnjpzkkqtksetrelk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_DxiXQUFXNjmeuJh4w0ZxaA_Yof4YHeP";
+const BUCKET = "family-photos";
+/* =================================================== */
+
+const DEMO = !SUPABASE_URL;
+const sb = !DEMO && window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = id => document.getElementById(id);
+const cv = $("cv"), ctx = cv.getContext("2d");
+let img = null, scale = 1, ox = 0, oy = 0, drag = null;
+const demoRows = [];
+if (DEMO) $("demoNote").hidden = false;
+
+const fullName = (a,b,c) => [a,b,c].filter(Boolean).join(" بن ");
+function plate(){
+  const n = fullName($("first").value.trim(), $("father").value.trim(), $("grand").value.trim());
+  $("pName").textContent = n || "اسمك هنا";
+  $("pKunya").textContent = $("kunya").value.trim();
+}
+["first","father","grand","kunya"].forEach(id => $(id).addEventListener("input", plate));
+
+function silhouette(){
+  const s = getComputedStyle(document.body);
+  ctx.fillStyle = s.backgroundColor; ctx.fillRect(0,0,600,600);
+  ctx.fillStyle = getComputedStyle($("hint")).color; ctx.globalAlpha = .35;
+  ctx.beginPath(); ctx.arc(300,240,110,0,7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(300,560,210,170,0,0,7); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function draw(){
+  if (!img) return silhouette();
+  const base = Math.max(600/img.width, 600/img.height) * scale;
+  const w = img.width*base, h = img.height*base;
+  ox = Math.min(0, Math.max(600-w, ox)); oy = Math.min(0, Math.max(600-h, oy));
+  ctx.fillStyle = "#fff"; ctx.fillRect(0,0,600,600);
+  ctx.drawImage(img, ox, oy, w, h);
+}
+function load(file){
+  if (!file || !file.type.startsWith("image/")) { $("err").textContent = "الملف المختار ليس صورة."; return; }
+  const r = new FileReader();
+  r.onload = () => { const i = new Image(); i.onload = () => {
+    img = i; scale = 1; $("zoom").value = 1;
+    const base = Math.max(600/i.width, 600/i.height);
+    ox = (600 - i.width*base)/2; oy = (600 - i.height*base)/2;
+    draw(); $("zoomBox").hidden = false; $("dropT").textContent = "تغيير الصورة";
+    $("hint").textContent = "اسحب الصورة لضبط الوجه في المنتصف"; $("err").textContent = "";
+  }; i.src = r.result; };
+  r.readAsDataURL(file);
+}
+const drop = $("drop");
+drop.addEventListener("click", () => $("file").click());
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
+$("file").addEventListener("change", e => load(e.target.files[0]));
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
+
+$("zoom").addEventListener("input", e => {
+  const ns = +e.target.value, k = ns/scale;
+  ox = 300 - (300-ox)*k; oy = 300 - (300-oy)*k; scale = ns; draw();
+});
+cv.addEventListener("pointerdown", e => { if (!img) return; drag = {x:e.clientX, y:e.clientY}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return; const f = 600/cv.clientWidth;
+  ox += (e.clientX-drag.x)*f; oy += (e.clientY-drag.y)*f; drag = {x:e.clientX, y:e.clientY}; draw();
+});
+cv.addEventListener("pointerup", () => drag = null);
+cv.addEventListener("pointercancel", () => drag = null);
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const first = $("first").value.trim(), father = $("father").value.trim(), grand = $("grand").value.trim(), kunya = $("kunya").value.trim();
+  const err = $("err");
+  if (!first || !father || !grand) return err.textContent = "اكتب الاسم واسم الأب واسم الجد.";
+  if (!img) return err.textContent = "اختر صورتك أولاً.";
+  if (!$("ok").checked) return err.textContent = "ضع علامة الموافقة على استخدام الصورة.";
+  err.textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال…";
+  try {
+    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.9));
+    if (DEMO) {
+      demoRows.unshift({first_name:first, father, grandfather:grand, kunya, url:URL.createObjectURL(blob), blob});
+    } else {
+      const path = crypto.randomUUID() + ".jpg";
+      const up = await sb.storage.from(BUCKET).upload(path, blob, {contentType:"image/jpeg"});
+      if (up.error) throw up.error;
+      const ins = await sb.from("family_members").insert({first_name:first, father, grandfather:grand, kunya:kunya || null, photo_path:path});
+      if (ins.error) throw ins.error;
+    }
+    $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0,0);
+  } catch (x) {
+    err.textContent = "تعذّر الإرسال، تأكد من الاتصال وحاول مرة أخرى.";
+  } finally { $("send").disabled = false; $("send").textContent = "إرسال الصورة"; }
+});
+$("again").addEventListener("click", () => {
+  $("f").reset(); img = null; plate(); draw(); $("zoomBox").hidden = true;
+  $("dropT").textContent = "اختر صورتك"; $("hint").textContent = "هكذا ستظهر صورتك في الشجرة";
+  $("doneView").hidden = true; $("formView").hidden = false;
+});
+
+/* ===== لوحة المشرف: افتح الرابط مع ‎#admin في آخره ===== */
+let rows = [], adminCode = "";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const photoUrl = r => r.url || `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${r.photo_path}`;
+function route(){
+  const a = location.hash === "#admin";
+  $("adminView").hidden = !a; $("formView").hidden = a; $("doneView").hidden = true;
+}
+window.addEventListener("hashchange", route); route();
+$("enter").addEventListener("click", async () => {
+  const code = $("code").value.trim(); $("aerr").textContent = "";
+  if (DEMO) { if (code !== "1234") return $("aerr").textContent = "الرمز غير صحيح."; rows = demoRows; }
+  else {
+    const { data, error } = await sb.rpc("family_admin_list", { code });
+    if (error) return $("aerr").textContent = "الرمز غير صحيح.";
+    rows = data || [];
+  }
+  adminCode = code;
+  $("login").hidden = true; $("board").hidden = false; render();
+});
+$("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
+function render(){
+  $("count").textContent = `الصور المستلمة (${rows.length})`;
+  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card" data-i="${i}"><img src="${esc(photoUrl(r))}" alt="">
+    <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather))}</b><span>${esc(r.kunya || "")}</span>
+    <div class="acts"><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`).join("")
+    : `<p style="color:var(--mute)">لم تصل صور بعد.</p>`;
+}
+$("cards").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-a]"); if (!b) return;
+  const card = b.closest(".card"), i = +card.dataset.i, r = rows[i], a = b.dataset.a;
+  if (a === "edit") {
+    card.querySelector(".view").innerHTML = `<div class="edit">
+      <input type="text" data-f="first_name" placeholder="الاسم"><input type="text" data-f="father" placeholder="اسم الأب">
+      <input type="text" data-f="grandfather" placeholder="اسم الجد"><input type="text" data-f="kunya" placeholder="الكنية">
+      <div class="acts"><button type="button" class="mini" data-a="save">حفظ</button><button type="button" class="mini ghost2" data-a="cancel">إلغاء</button></div></div>`;
+    card.querySelectorAll("[data-f]").forEach(inp => inp.value = r[inp.dataset.f] || "");
+  } else if (a === "cancel") render();
+  else if (a === "save") {
+    const v = {}; card.querySelectorAll("[data-f]").forEach(inp => v[inp.dataset.f] = inp.value.trim());
+    if (!v.first_name || !v.father || !v.grandfather) return;
+    if (!DEMO) {
+      const { error } = await sb.rpc("family_admin_update", { code: adminCode, row_id: r.id, p_first: v.first_name, p_father: v.father, p_grand: v.grandfather, p_kunya: v.kunya });
+      if (error) return b.textContent = "تعذّر الحفظ";
+    }
+    Object.assign(r, v); render();
+  } else if (a === "del") {
+    b.textContent = "متأكد؟"; b.dataset.a = "del2";
+  } else if (a === "del2") {
+    if (!DEMO) {
+      const { error } = await sb.rpc("family_admin_delete", { code: adminCode, row_id: r.id });
+      if (error) return b.textContent = "تعذّر الحذف";
+    }
+    rows.splice(i, 1); render();
+  }
+});
+$("zip").addEventListener("click", async () => {
+  if (!rows.length || !window.JSZip) return;
+  const btn = $("zip"); btn.disabled = true;
+  const zip = new JSZip(), used = {};
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i]; btn.textContent = `جارٍ التجهيز ${i+1} من ${rows.length}`;
+    let name = fullName(r.first_name, r.father, r.grandfather) + (r.kunya ? ` - ${r.kunya}` : "");
+    name = name.replace(/[\\/:*?"<>|]/g, "");
+    used[name] = (used[name] || 0) + 1; if (used[name] > 1) name += ` (${used[name]})`;
+    const blob = r.blob || await (await fetch(photoUrl(r))).blob();
+    zip.file(name + ".jpg", blob);
+  }
+  const out = await zip.generateAsync({ type: "blob" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = "صور شجرة عائلة الدخيل.zip"; a.click();
+  btn.disabled = false; btn.textContent = "تحميل الكل (ZIP)";
+});
+
+draw(); plate();
+}
+</script>
+</body>
+</html>
