@@ -66,6 +66,7 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .btn{font:700 17px "IBM Plex Sans Arabic",sans-serif;padding:14px 20px;min-height:50px;border:0;border-radius:12px;background:var(--green);color:#fff;cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
 .btn:disabled{opacity:.55;cursor:wait}
+.cam{margin-top:-6px}
 .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
 .err{color:#b42318;font-size:14px;min-height:1em;margin:0}
 .done{text-align:center;padding:28px 10px}
@@ -167,6 +168,8 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    <small>صورة شخصية واضحة للوجه، من الجوال أو الكاميرا</small>
    <input type="file" id="file" accept="image/*" hidden>
   </div>
+  <button type="button" class="btn ghost cam" id="camBtn">📷 صوّر الآن بالكاميرا</button>
+  <input type="file" id="camFile" accept="image/*" capture="user" hidden>
   <label class="agree"><input type="checkbox" id="ok"><span>أوافق على استخدام صورتي في شجرة عائلة الدخيل</span></label>
   <p class="err" id="err"></p>
   <button class="btn" id="send" type="submit">إرسال الصورة</button>
@@ -283,6 +286,9 @@ const drop = $("drop");
 drop.addEventListener("click", () => $("file").click());
 drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("file").click(); } });
 $("file").addEventListener("change", e => load(e.target.files[0]));
+$("camBtn").addEventListener("click", () => $("camFile").click());
+$("camFile").addEventListener("change", e => load(e.target.files[0]));
+if (!matchMedia("(pointer: coarse)").matches) $("camBtn").hidden = true;
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); load(e.dataTransfer.files[0]); });
