@@ -197,7 +197,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   <button class="btn" id="enter" type="button">دخول</button>
  </div>
  <div id="board" hidden>
-  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
+  <div class="admin-head"><h2 id="count">الصور المستلمة</h2><div class="headbtns"><button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button><button class="btn" id="zip" type="button">تحميل الكل (ZIP)</button><button class="btn ghost" id="logout" type="button">خروج</button></div></div>
   <div class="cards" id="cards"></div>
  </div>
 </section>
@@ -275,6 +275,18 @@ function draw(){
   ctx.fillStyle = "#fff"; ctx.fillRect(0,0,600,600);
   ctx.drawImage(img, ox, oy, w, h);
 }
+/* حفظ الصورة بدقة عالية: نفس القص الظاهر في المعاينة لكن حتى 1200×1200 */
+function exportBlob(){
+  const base = Math.max(600/img.width, 600/img.height) * scale;
+  const out = Math.max(600, Math.min(1200, Math.round(600 / base)));
+  const k = out / 600, c = document.createElement("canvas");
+  c.width = c.height = out;
+  const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, out, out);
+  x.imageSmoothingQuality = "high";
+  x.drawImage(img, ox*k, oy*k, img.width*base*k, img.height*base*k);
+  return new Promise(r => c.toBlob(r, "image/jpeg", 0.95));
+}
 function load(file){
   if (!file || !file.type.startsWith("image/")) { $("err").textContent = "الملف المختار ليس صورة."; return; }
   const r = new FileReader();
@@ -319,7 +331,7 @@ $("f").addEventListener("submit", async e => {
   if (!$("ok").checked) return err.textContent = "ضع علامة الموافقة على استخدام الصورة.";
   err.textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال…";
   try {
-    const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.9));
+    const blob = await exportBlob();
     if (DEMO) {
       demoRows.unshift({first_name:first, father, grandfather:grand, kunya, family_name:family, url:URL.createObjectURL(blob), blob});
     } else {
@@ -343,7 +355,7 @@ $("again").addEventListener("click", () => {
 });
 
 /* ===== لوحة المشرف: افتح الرابط مع ‎#admin في آخره ===== */
-let rows = [], adminCode = "";
+let rows = [], adminCode = "", ready = null;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoUrl = r => r.url || `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${r.photo_path}`;
 const KEY = "dukhail-admin-code";
@@ -377,7 +389,8 @@ window.addEventListener("hashchange", route); route();
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
 function render(){
   $("count").textContent = `الصور المستلمة (${rows.length})`;
-  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card" data-i="${i}"><img src="${esc(photoUrl(r))}" alt="">
+  ready = null; if (!$("share").hidden) $("share").textContent = "حفظ الكل في الصور";
+  $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card" data-i="${i}"><a href="${esc(photoUrl(r))}" target="_blank" rel="noopener" title="افتح الصورة كاملة"><img src="${esc(photoUrl(r))}" alt=""></a>
     <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather, r.family_name))}</b><span>${esc(r.kunya || "")}</span>
     <div class="acts"><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`).join("")
     : `<p style="color:var(--mute)">لم تصل صور بعد.</p>`;
@@ -410,18 +423,40 @@ $("cards").addEventListener("click", async e => {
     rows.splice(i, 1); render();
   }
 });
-$("zip").addEventListener("click", async () => {
-  if (!rows.length || !window.JSZip) return;
-  const btn = $("zip"); btn.disabled = true;
-  const zip = new JSZip(), used = {};
+/* تجهيز الصور كملفات بأسماء أصحابها */
+async function collect(btn){
+  const files = [], used = {};
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i]; btn.textContent = `جارٍ التجهيز ${i+1} من ${rows.length}`;
     let name = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` - ${r.kunya}` : "");
     name = name.replace(/[\\/:*?"<>|]/g, "");
     used[name] = (used[name] || 0) + 1; if (used[name] > 1) name += ` (${used[name]})`;
     const blob = r.blob || await (await fetch(photoUrl(r))).blob();
-    zip.file(name + ".jpg", blob);
+    files.push(new File([blob], name + ".jpg", { type: "image/jpeg" }));
   }
+  return files;
+}
+/* حفظ مباشر في ألبوم الصور على الجوال (قائمة المشاركة ← حفظ الصور) */
+const canShareFiles = (() => { try { return !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] }); } catch { return false; } })();
+if (canShareFiles && matchMedia("(pointer: coarse)").matches) $("share").hidden = false;
+$("share").addEventListener("click", async () => {
+  const btn = $("share");
+  if (!rows.length) return;
+  if (!ready) {
+    btn.disabled = true;
+    try { ready = await collect(btn); } catch { btn.textContent = "تعذّر التجهيز، حاول مرة ثانية"; btn.disabled = false; return; }
+    btn.disabled = false; btn.textContent = `اضغط لحفظ ${ready.length} صورة`;
+    return;
+  }
+  try { await navigator.share({ files: ready }); } catch {}
+  ready = null; btn.textContent = "حفظ الكل في الصور";
+});
+$("zip").addEventListener("click", async () => {
+  if (!rows.length || !window.JSZip) return;
+  const btn = $("zip"); btn.disabled = true;
+  const zip = new JSZip();
+  const files = await collect(btn);
+  files.forEach(f => zip.file(f.name, f, { compression: "STORE" }));
   const out = await zip.generateAsync({ type: "blob" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(out); a.download = "صور شجرة عائلة الدخيل.zip"; a.click();
   btn.disabled = false; btn.textContent = "تحميل الكل (ZIP)";
