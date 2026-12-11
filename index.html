@@ -19,12 +19,22 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+img{max-width:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1100px;margin:0 auto}
 .top{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
-.top h1{font:700 clamp(32px,5vw,48px)/1.1 "Reem Kufi",sans-serif;margin:0}
-.top p{margin:8px 0 0;opacity:.88;max-width:60ch}
+.top{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 85% 0%,#1f6b3d 0%,#14532d 45%,#0d3d20 100%)}
+.hwrap{position:relative;z-index:2}
+.top h1{font:700 clamp(34px,5.5vw,56px)/1.15 "Reem Kufi",sans-serif;margin:0}
+.top h1 .w{display:inline-block}
+.fam{background:linear-gradient(100deg,#d9a640 0%,#fff3c4 45%,#d9a640 55%,#b07d1f 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;background-position:100% 0}
+.top .sub{margin:10px 0 0;opacity:.88;max-width:60ch}
+.crown{position:absolute;inset:auto 0 0 auto;width:min(60%,560px);height:100%;z-index:1}
+.leaves{position:absolute;inset:0;z-index:1;pointer-events:none}
+.leaf{position:absolute;top:-30px;width:16px;height:16px;opacity:0}
+.leaf svg{width:100%;height:100%;display:block}
 .grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.stage{position:sticky;top:16px}}
 .stage{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;align-items:center}
@@ -43,7 +53,8 @@ form{display:grid;gap:16px}
 .row3{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:480px){.row3{grid-template-columns:minmax(0,1fr)}}
 label{font-weight:500;font-size:15px;display:grid;gap:6px}
-label small{color:var(--mute);font-weight:400}
+label small{color:var(--mute);font-weight:400;display:inline}
+label>span.lt{display:block}
 input[type=text],input[type=password]{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);width:100%}
 input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 20%,transparent)}
 .drop{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--panel);transition:border-color .2s}
@@ -75,13 +86,46 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .edit input{font:inherit;font-size:16px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);width:100%}
 .login{max-width:360px;display:grid;gap:12px}
 footer{color:var(--mute);font-size:13px;text-align:center}
-@media(prefers-reduced-motion:no-preference){.medal{animation:sway 5s ease-in-out infinite;transform-origin:50% -40%}@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg)}}}
+.row2{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+.done .pic{width:160px;height:160px;margin:0 auto 18px;border-radius:50%;padding:6px;background:conic-gradient(from 200deg,var(--gold),#f1d58a,var(--gold),#8a5f12,var(--gold));position:relative}
+.done .pic img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:var(--field)}
+.done .tick{position:absolute;bottom:4px;left:4px;width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:22px;border:3px solid var(--bg)}
+.burst{position:fixed;width:18px;height:18px;pointer-events:none;z-index:50}
+@media(prefers-reduced-motion:no-preference){
+.medal{animation:sway 5s ease-in-out infinite;transform-origin:50% -40%}
+@keyframes sway{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}50%{transform:translateX(-50%) rotate(1.2deg)}}
+.top h1 .w{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
+.top h1 .w:nth-child(2){animation-delay:.15s}
+.top h1 .fam{animation:rise .8s .3s cubic-bezier(.2,.8,.2,1) both,shine 4s 1.2s ease-in-out infinite}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes shine{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+.top .sub{animation:fade 1s .6s both}
+@keyframes fade{from{opacity:0}to{opacity:.88}}
+.grow{stroke-dasharray:600;stroke-dashoffset:600;animation:draw 2.2s .2s ease-out forwards}
+.grow.g2{animation-delay:1s}.grow.g3{animation-delay:1.3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.leaf{animation:fall linear infinite}
+@keyframes fall{0%{opacity:0;transform:translate(0,0) rotate(0)}10%{opacity:.9}90%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),calc(100% + 260px)) rotate(var(--r))}}
+.branch .bpath{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.6s ease-out forwards}
+.branch .lf path{transform-box:fill-box;transform-origin:center;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.branch .lf path:nth-child(1){animation-delay:.9s}.branch .lf path:nth-child(2){animation-delay:1.05s}.branch .lf path:nth-child(3){animation-delay:1.2s}.branch .lf path:nth-child(4){animation-delay:1.35s}.branch .lf path:nth-child(5){animation-delay:1.5s}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.done:not([hidden]) .pic{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.drop.has{border-style:solid;border-color:var(--gold)}
+}
 </style>
 </head>
 <body>
-<header class="band top"><div class="wrap">
-<h1>شجرة عائلة الدخيل</h1>
-<p>نجمع صور أفراد العائلة لتظهر في شجرة العائلة. اكتب اسمك وكنيتك وارفع صورة واضحة لوجهك.</p>
+<header class="band top"><div class="leaves" id="leaves" aria-hidden="true"></div>
+<svg class="crown" viewBox="0 0 600 200" preserveAspectRatio="xMinYMax slice" aria-hidden="true">
+ <path class="grow" d="M0 200 C60 150 70 110 130 96 S230 70 260 20" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="10" stroke-linecap="round"/>
+ <path class="grow g2" d="M130 96 C170 120 230 130 300 118" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6" stroke-linecap="round"/>
+ <path class="grow g3" d="M200 76 C220 50 250 44 280 50" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<div class="wrap hwrap">
+<h1 id="title"><span class="w">شجرة</span> <span class="w">عائلة</span> <span class="w fam">الدخيل</span></h1>
+<p class="sub">نجمع صور أفراد العائلة لتظهر في شجرة العائلة. اكتب اسمك وكنيتك وارفع صورة واضحة لوجهك.</p>
 </div></header>
 
 <main class="band"><div class="wrap">
@@ -90,9 +134,9 @@ footer{color:var(--mute);font-size:13px;text-align:center}
  <div class="stage">
   <div class="tree">
    <svg class="branch" viewBox="0 0 360 400" aria-hidden="true">
-    <path d="M-10 40 C80 20 140 70 210 48 S330 18 370 34" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round"/>
-    <path d="M120 52 C130 30 150 18 170 14" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>
-    <g fill="var(--leaf)">
+    <path class="bpath" d="M-10 40 C80 20 140 70 210 48 S330 18 370 34" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round"/>
+    <path class="bpath" d="M120 52 C130 30 150 18 170 14" fill="none" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>
+    <g class="lf" fill="var(--leaf)">
      <path d="M40 30c10-20 34-22 42-14-8 14-28 22-42 14z"/>
      <path d="M168 14c14-14 38-8 42 4-12 8-32 8-42-4z"/>
      <path d="M262 30c6-22 30-30 40-22-4 16-24 28-40 22z"/>
@@ -114,7 +158,10 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    <label>اسم الأب<input type="text" id="father" placeholder="عبدالله" required></label>
    <label>اسم الجد<input type="text" id="grand" placeholder="صالح" required></label>
   </div>
-  <label>الكنية <small>(إن وُجدت)</small><input type="text" id="kunya" placeholder="أبو عبدالرحمن"></label>
+  <div class="row2">
+   <label>العائلة<input type="text" id="family" value="الدخيل" required></label>
+   <label><span class="lt">الكنية <small>(إن وُجدت)</small></span><input type="text" id="kunya" placeholder="أبو عبدالرحمن"></label>
+  </div>
   <div class="drop" id="drop" tabindex="0" role="button">
    <strong id="dropT">اختر صورتك</strong>
    <small>صورة شخصية واضحة للوجه، من الجوال أو الكاميرا</small>
@@ -127,7 +174,9 @@ footer{color:var(--mute);font-size:13px;text-align:center}
 </section>
 
 <section id="doneView" class="done" hidden>
+ <div class="pic"><img id="donePic" alt=""><span class="tick">✓</span></div>
  <h2>وصلت صورتك، جزاك الله خيراً</h2>
+ <p id="doneName" style="font-weight:700;color:var(--green);margin:0 0 4px"></p>
  <p>ستُضاف إلى شجرة عائلة الدخيل قريباً.</p>
  <button class="btn ghost" id="again" type="button">إضافة شخص آخر</button>
 </section>
@@ -167,13 +216,40 @@ let img = null, scale = 1, ox = 0, oy = 0, drag = null;
 const demoRows = [];
 if (DEMO) $("demoNote").hidden = false;
 
-const fullName = (a,b,c) => [a,b,c].filter(Boolean).join(" بن ");
+const fullName = (a,b,c,f) => { const n = [a,b,c].filter(Boolean).join(" بن "); return n ? (f ? n + " " + f : n) : ""; };
 function plate(){
-  const n = fullName($("first").value.trim(), $("father").value.trim(), $("grand").value.trim());
+  const n = fullName($("first").value.trim(), $("father").value.trim(), $("grand").value.trim(), $("family").value.trim());
   $("pName").textContent = n || "اسمك هنا";
   $("pKunya").textContent = $("kunya").value.trim();
 }
-["first","father","grand","kunya"].forEach(id => $(id).addEventListener("input", plate));
+["first","father","grand","kunya","family"].forEach(id => $(id).addEventListener("input", plate));
+
+/* أوراق تتساقط في الترويسة */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const leafSvg = c => `<svg viewBox="0 0 20 20"><path d="M2 18C2 8 8 2 18 2 18 12 12 18 2 18z" fill="${c}"/><path d="M3 17L15 5" stroke="rgba(0,0,0,.2)" stroke-width="1"/></svg>`;
+const leafColors = ["#86b35b","#5f8a3a","#a7c96f","#d9a640"];
+if (!reduce) {
+  let s = 7;
+  const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  $("leaves").innerHTML = Array.from({length: 14}, (_, i) => {
+    const size = 10 + rnd() * 14;
+    return `<span class="leaf" style="right:${(rnd()*100).toFixed(1)}%;width:${size}px;height:${size}px;--dx:${(-60 + rnd()*120).toFixed(0)}px;--r:${(180 + rnd()*360).toFixed(0)}deg;animation-duration:${(7 + rnd()*7).toFixed(1)}s;animation-delay:${(rnd()*8).toFixed(1)}s">${leafSvg(leafColors[i % 4])}</span>`;
+  }).join("");
+}
+function burst(){
+  if (reduce) return;
+  const cx = innerWidth / 2, cy = innerHeight / 3;
+  for (let i = 0; i < 22; i++) {
+    const el = document.createElement("span");
+    el.className = "burst"; el.innerHTML = leafSvg(leafColors[i % 4]);
+    el.style.left = cx + "px"; el.style.top = cy + "px";
+    document.body.appendChild(el);
+    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
+    el.animate([{transform:"translate(0,0) rotate(0) scale(.4)",opacity:1},
+      {transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d + 120}px) rotate(${Math.random()*540}deg) scale(1)`,opacity:0}],
+      {duration: 1400 + Math.random()*600, easing: "cubic-bezier(.2,.7,.4,1)", fill: "forwards"}).onfinish = () => el.remove();
+  }
+}
 
 function silhouette(){
   const s = getComputedStyle(document.body);
@@ -198,7 +274,7 @@ function load(file){
     img = i; scale = 1; $("zoom").value = 1;
     const base = Math.max(600/i.width, 600/i.height);
     ox = (600 - i.width*base)/2; oy = (600 - i.height*base)/2;
-    draw(); $("zoomBox").hidden = false; $("dropT").textContent = "تغيير الصورة";
+    draw(); $("zoomBox").hidden = false; $("dropT").textContent = "تغيير الصورة"; drop.classList.add("has");
     $("hint").textContent = "اسحب الصورة لضبط الوجه في المنتصف"; $("err").textContent = "";
   }; i.src = r.result; };
   r.readAsDataURL(file);
@@ -225,30 +301,32 @@ cv.addEventListener("pointercancel", () => drag = null);
 
 $("f").addEventListener("submit", async e => {
   e.preventDefault();
-  const first = $("first").value.trim(), father = $("father").value.trim(), grand = $("grand").value.trim(), kunya = $("kunya").value.trim();
+  const first = $("first").value.trim(), father = $("father").value.trim(), grand = $("grand").value.trim(), kunya = $("kunya").value.trim(), family = $("family").value.trim();
   const err = $("err");
-  if (!first || !father || !grand) return err.textContent = "اكتب الاسم واسم الأب واسم الجد.";
+  if (!first || !father || !grand || !family) return err.textContent = "اكتب الاسم واسم الأب والجد والعائلة.";
   if (!img) return err.textContent = "اختر صورتك أولاً.";
   if (!$("ok").checked) return err.textContent = "ضع علامة الموافقة على استخدام الصورة.";
   err.textContent = ""; $("send").disabled = true; $("send").textContent = "جارٍ الإرسال…";
   try {
     const blob = await new Promise(r => cv.toBlob(r, "image/jpeg", 0.9));
     if (DEMO) {
-      demoRows.unshift({first_name:first, father, grandfather:grand, kunya, url:URL.createObjectURL(blob), blob});
+      demoRows.unshift({first_name:first, father, grandfather:grand, kunya, family_name:family, url:URL.createObjectURL(blob), blob});
     } else {
       const path = crypto.randomUUID() + ".jpg";
       const up = await sb.storage.from(BUCKET).upload(path, blob, {contentType:"image/jpeg"});
       if (up.error) throw up.error;
-      const ins = await sb.from("family_members").insert({first_name:first, father, grandfather:grand, kunya:kunya || null, photo_path:path});
+      const ins = await sb.from("family_members").insert({first_name:first, father, grandfather:grand, kunya:kunya || null, family_name:family, photo_path:path});
       if (ins.error) throw ins.error;
     }
-    $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0,0);
+    $("donePic").src = cv.toDataURL("image/jpeg", 0.8);
+    $("doneName").textContent = fullName(first, father, grand, family) + (kunya ? " — " + kunya : "");
+    $("formView").hidden = true; $("doneView").hidden = false; window.scrollTo(0,0); burst();
   } catch (x) {
     err.textContent = "تعذّر الإرسال، تأكد من الاتصال وحاول مرة أخرى.";
   } finally { $("send").disabled = false; $("send").textContent = "إرسال الصورة"; }
 });
 $("again").addEventListener("click", () => {
-  $("f").reset(); img = null; plate(); draw(); $("zoomBox").hidden = true;
+  $("f").reset(); img = null; plate(); draw(); $("zoomBox").hidden = true; drop.classList.remove("has");
   $("dropT").textContent = "اختر صورتك"; $("hint").textContent = "هكذا ستظهر صورتك في الشجرة";
   $("doneView").hidden = true; $("formView").hidden = false;
 });
@@ -277,7 +355,7 @@ $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").c
 function render(){
   $("count").textContent = `الصور المستلمة (${rows.length})`;
   $("cards").innerHTML = rows.length ? rows.map((r,i) => `<div class="card" data-i="${i}"><img src="${esc(photoUrl(r))}" alt="">
-    <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather))}</b><span>${esc(r.kunya || "")}</span>
+    <div class="view"><b>${esc(fullName(r.first_name, r.father, r.grandfather, r.family_name))}</b><span>${esc(r.kunya || "")}</span>
     <div class="acts"><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`).join("")
     : `<p style="color:var(--mute)">لم تصل صور بعد.</p>`;
 }
@@ -287,15 +365,15 @@ $("cards").addEventListener("click", async e => {
   if (a === "edit") {
     card.querySelector(".view").innerHTML = `<div class="edit">
       <input type="text" data-f="first_name" placeholder="الاسم"><input type="text" data-f="father" placeholder="اسم الأب">
-      <input type="text" data-f="grandfather" placeholder="اسم الجد"><input type="text" data-f="kunya" placeholder="الكنية">
+      <input type="text" data-f="grandfather" placeholder="اسم الجد"><input type="text" data-f="family_name" placeholder="العائلة"><input type="text" data-f="kunya" placeholder="الكنية">
       <div class="acts"><button type="button" class="mini" data-a="save">حفظ</button><button type="button" class="mini ghost2" data-a="cancel">إلغاء</button></div></div>`;
     card.querySelectorAll("[data-f]").forEach(inp => inp.value = r[inp.dataset.f] || "");
   } else if (a === "cancel") render();
   else if (a === "save") {
     const v = {}; card.querySelectorAll("[data-f]").forEach(inp => v[inp.dataset.f] = inp.value.trim());
-    if (!v.first_name || !v.father || !v.grandfather) return;
+    if (!v.first_name || !v.father || !v.grandfather || !v.family_name) return;
     if (!DEMO) {
-      const { error } = await sb.rpc("family_admin_update", { code: adminCode, row_id: r.id, p_first: v.first_name, p_father: v.father, p_grand: v.grandfather, p_kunya: v.kunya });
+      const { error } = await sb.rpc("family_admin_update", { code: adminCode, row_id: r.id, p_first: v.first_name, p_father: v.father, p_grand: v.grandfather, p_kunya: v.kunya, p_family: v.family_name });
       if (error) return b.textContent = "تعذّر الحفظ";
     }
     Object.assign(r, v); render();
@@ -315,7 +393,7 @@ $("zip").addEventListener("click", async () => {
   const zip = new JSZip(), used = {};
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i]; btn.textContent = `جارٍ التجهيز ${i+1} من ${rows.length}`;
-    let name = fullName(r.first_name, r.father, r.grandfather) + (r.kunya ? ` - ${r.kunya}` : "");
+    let name = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` - ${r.kunya}` : "");
     name = name.replace(/[\\/:*?"<>|]/g, "");
     used[name] = (used[name] || 0) + 1; if (used[name] > 1) name += ` (${used[name]})`;
     const blob = r.blob || await (await fetch(photoUrl(r))).blob();
