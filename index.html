@@ -566,7 +566,7 @@ function render(){
     <div class="badges">${r.deceased ? `<span class="badge">رحمه الله</span>` : ""}${dk.has(keyOf(r)) ? `<span class="badge dup">مكرر</span>` : ""}${r.uploaded ? `<span class="badge ok">رُفعت ✓</span>` : ""}</div>
     ${r.submitted_by ? `<span class="by">أرسلها: ${esc(r.submitted_by)}</span>` : ""}
     <div class="acts"><button type="button" class="mini mark${r.uploaded ? " isup" : ""}" data-a="mark">${r.uploaded ? "✓ مرفوعة" : "تعليم كمرفوعة"}</button>
-    <button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`;
+    <button type="button" class="mini" data-a="copy">نسخ الاسم</button><button type="button" class="mini" data-a="edit">تعديل</button><button type="button" class="mini del" data-a="del">حذف</button></div></div></div>`;
   }).join("") : `<p style="color:var(--mute)">${rows.length ? "لا توجد صور هنا." : "لم تصل صور بعد."}</p>`;
   labels();
 }
@@ -609,7 +609,11 @@ $("cards").addEventListener("click", async e => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const card = b.closest(".card"), r = byId(card.dataset.id), a = b.dataset.a;
   if (!r) return;
-  if (a === "mark") {
+  if (a === "copy") {
+    const t = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` (${r.kunya})` : "");
+    b.textContent = copyText(t) ? "✓ نُسخ" : "تعذّر النسخ";
+    setTimeout(() => b.textContent = "نسخ الاسم", 2000);
+  } else if (a === "mark") {
     b.disabled = true;
     try { await mark([r], !r.uploaded); } catch { b.textContent = "تعذّر"; b.disabled = false; return; }
     render();
@@ -690,7 +694,18 @@ $("flowNext").addEventListener("click", async () => {
   }
   qi++; showFlow(); window.scrollTo(0, 0); $("flow").scrollTop = 0;
 });
-/* نسخ الاسم: الطريقة القديمة أولاً لأنها تعمل داخل متصفح الواتساب، ثم الحديثة */
+/* نسخ نص من أي مكان: الطريقة القديمة أولاً لأنها تعمل داخل متصفح الواتساب */
+function copyText(t){
+  const ta = document.createElement("textarea");
+  ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+  document.body.appendChild(ta);
+  ta.focus(); ta.setSelectionRange(0, t.length); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  ta.remove();
+  if (!ok && navigator.clipboard) { navigator.clipboard.writeText(t).catch(() => {}); ok = true; }
+  return ok;
+}
+/* نسخ الاسم في وضع الرفع */
 function copyName(){
   const box = $("flowNameBox"), b = $("flowCopy");
   box.removeAttribute("readonly");
