@@ -95,6 +95,20 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .pick{position:absolute;top:8px;right:8px;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--bg);border:1.5px solid var(--line);cursor:pointer}
 .pick input{width:20px;height:20px;margin:0;accent-color:var(--green);cursor:pointer}
 .selinfo{color:var(--mute);font-size:14px;margin:0 0 14px}
+.upgo{width:100%;margin-bottom:12px;background:linear-gradient(100deg,#b07d1f,#d9a640);color:#1b1305}
+.flow{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
+.flow-in{max-width:440px;margin:0 auto;display:grid;gap:12px}
+.flow-top{display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--green)}
+.flow-bar{height:6px;border-radius:9px;background:var(--panel);overflow:hidden}
+.flow-bar span{display:block;height:100%;background:var(--green);transition:width .3s}
+.flow-pic{width:min(78vw,300px);aspect-ratio:1;margin:6px auto 0;border-radius:50%;padding:7px;background:conic-gradient(from 200deg,var(--gold),#f1d58a,var(--gold),#8a5f12,var(--gold))}
+.flow-pic img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:var(--field)}
+.flow-name{font:700 24px/1.35 "Reem Kufi",sans-serif;color:var(--green);text-align:center;margin:0}
+.flow-meta{text-align:center;color:var(--gold);font-weight:700;margin:-6px 0 0;min-height:1em}
+.flow-steps{margin:0;padding:12px 30px 12px 14px;background:var(--panel);border-radius:12px;font-size:14px;color:var(--mute);display:grid;gap:4px}
+.done-btn{background:var(--gold);color:#1b1305}
+.flow-nav{display:flex;justify-content:space-between}
+.flow-end{text-align:center;display:grid;gap:12px;padding-top:40px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
 .tools input,.tools select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink)}
 .tools input{flex:1 1 220px}
@@ -257,6 +271,7 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    <button type="button" data-t="done">رُفعت للتطبيق <b>0</b></button>
    <button type="button" data-t="dup">مكررة <b>0</b></button>
   </div>
+  <button class="btn upgo" id="flowBtn" type="button">وضع الرفع للتطبيق ← شخص شخص</button>
   <div class="headbtns bar">
    <button class="btn ghost" id="selAll" type="button">تحديد الكل</button>
    <button class="btn" id="share" type="button" hidden>حفظ الكل في الصور</button>
@@ -265,6 +280,27 @@ footer{color:var(--mute);font-size:13px;text-align:center}
   </div>
   <p class="selinfo" id="selInfo"></p>
   <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<section class="flow" id="flow" hidden aria-label="وضع الرفع">
+ <div class="flow-in">
+  <div class="flow-top"><b id="flowCount"></b><button type="button" class="mini ghost2" id="flowClose">إغلاق</button></div>
+  <div class="flow-bar"><span id="flowProg"></span></div>
+  <div id="flowItem">
+   <div class="flow-pic"><img id="flowImg" alt=""></div>
+   <p class="flow-name" id="flowName"></p>
+   <p class="flow-meta" id="flowMeta"></p>
+   <ol class="flow-steps">
+    <li>اضغط «حفظ في الألبوم» ثم اختر «حفظ الصورة».</li>
+    <li>افتح «شجرتنا» وأضف آخر صورة في الألبوم لهذا الشخص.</li>
+    <li>ارجع هنا واضغط «تم، التالي».</li>
+   </ol>
+   <button type="button" class="btn" id="flowSave">حفظ في الألبوم</button>
+   <button type="button" class="btn done-btn" id="flowNext">✓ تم رفعها، التالي</button>
+   <div class="flow-nav"><button type="button" class="mini ghost2" id="flowPrev">→ السابق</button><button type="button" class="mini ghost2" id="flowSkip">تخطَّ مؤقتاً ←</button></div>
+  </div>
+  <div id="flowEnd" class="flow-end" hidden><p class="flow-name">ما شاء الله، خلصت الصور 🌿</p><p class="flow-meta">كل الصور في هذه الدفعة تعلّمت «مرفوعة».</p><button type="button" class="btn" id="flowEndClose">رجوع للوحة</button></div>
  </div>
 </section>
 
@@ -493,6 +529,8 @@ async function login(code, silent){
   }
   adminCode = code; store.set(code);
   $("login").hidden = true; $("board").hidden = false; render();
+  let resume = false; try { resume = localStorage.getItem("dukhail-flow") === "1"; } catch {}
+  if (resume) openFlow();
 }
 $("enter").addEventListener("click", () => login($("code").value.trim(), false));
 $("logout").addEventListener("click", () => {
@@ -590,6 +628,62 @@ $("cards").addEventListener("click", async e => {
     rows.splice(rows.indexOf(r), 1); sel.delete(r.id); render();
   }
 });
+/* ===== وضع الرفع: شخص شخص ===== */
+const FLOW = "dukhail-flow";
+let queue = [], qi = 0, qFile = null;
+const fileName = r => (fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` - ${r.kunya}` : "")).replace(/[\\/:*?"<>|]/g, "") + ".jpg";
+function openFlow(){
+  const base = sel.size ? rows.filter(r => sel.has(r.id)) : shown();
+  queue = base.filter(r => !r.uploaded); qi = 0;
+  if (!queue.length) { $("flowBtn").textContent = "لا توجد صور غير مرفوعة هنا ✓"; setTimeout(() => $("flowBtn").textContent = "وضع الرفع للتطبيق ← شخص شخص", 2500); return; }
+  try { localStorage.setItem(FLOW, "1"); } catch {}
+  $("flow").hidden = false; document.body.style.overflow = "hidden"; showFlow();
+}
+function closeFlow(){
+  try { localStorage.removeItem(FLOW); } catch {}
+  $("flow").hidden = true; document.body.style.overflow = ""; render();
+}
+async function showFlow(){
+  const end = qi >= queue.length;
+  $("flowItem").hidden = end; $("flowEnd").hidden = !end;
+  const done = queue.filter(r => r.uploaded).length;
+  $("flowCount").textContent = end ? `اكتملت الدفعة (${queue.length})` : `${qi + 1} من ${queue.length}`;
+  $("flowProg").style.width = (queue.length ? done / queue.length * 100 : 100) + "%";
+  if (end) return;
+  const r = queue[qi];
+  $("flowImg").src = photoUrl(r);
+  $("flowName").textContent = fullName(r.first_name, r.father, r.grandfather, r.family_name);
+  $("flowMeta").textContent = [r.kunya, r.deceased ? "رحمه الله" : ""].filter(Boolean).join(" · ");
+  $("flowPrev").disabled = qi === 0;
+  $("flowNext").textContent = r.uploaded ? "✓ مرفوعة، التالي" : "✓ تم رفعها، التالي";
+  const btn = $("flowSave"); qFile = null; btn.disabled = true; btn.textContent = "جارٍ تجهيز الصورة…";
+  try {
+    const blob = r.blob || await (await fetch(photoUrl(r))).blob();
+    if (queue[qi] !== r) return;
+    qFile = new File([blob], fileName(r), { type: "image/jpeg" });
+    btn.disabled = false; btn.textContent = "حفظ في الألبوم";
+  } catch { btn.textContent = "تعذّر التجهيز، اضغط للمحاولة"; btn.disabled = false; }
+}
+$("flowBtn").addEventListener("click", openFlow);
+$("flowClose").addEventListener("click", closeFlow);
+$("flowEndClose").addEventListener("click", closeFlow);
+$("flowSave").addEventListener("click", async () => {
+  if (!qFile) return showFlow();
+  if (canShareFiles) { try { await navigator.share({ files: [qFile] }); } catch {} }
+  else { const a = document.createElement("a"); a.href = URL.createObjectURL(qFile); a.download = qFile.name; a.click(); }
+});
+$("flowNext").addEventListener("click", async () => {
+  const r = queue[qi], b = $("flowNext");
+  if (!r.uploaded) {
+    b.disabled = true;
+    try { await mark([r], true); } catch { b.textContent = "تعذّر الحفظ، حاول مرة ثانية"; b.disabled = false; return; }
+    b.disabled = false;
+  }
+  qi++; showFlow(); window.scrollTo(0, 0); $("flow").scrollTop = 0;
+});
+$("flowSkip").addEventListener("click", () => { qi++; showFlow(); });
+$("flowPrev").addEventListener("click", () => { if (qi > 0) { qi--; showFlow(); } });
+
 /* تجهيز الصور كملفات بأسماء أصحابها */
 async function collect(btn){
   const files = [], used = {}, list = targets();
