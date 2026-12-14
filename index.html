@@ -107,7 +107,9 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .flow-meta{text-align:center;color:var(--gold);font-weight:700;margin:-6px 0 0;min-height:1em}
 .flow-steps{margin:0;padding:12px 30px 12px 14px;background:var(--panel);border-radius:12px;font-size:14px;color:var(--mute);display:grid;gap:4px}
 .done-btn{background:var(--gold);color:#1b1305}
-.copyname{justify-self:center;font-size:14px;padding:8px 18px}
+.copybox{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.copybox input{font:inherit;font-size:16px;padding:10px 12px;border:1.5px dashed var(--gold);border-radius:12px;background:var(--field);color:var(--ink);-webkit-user-select:text;user-select:text}
+.copybox .btn{min-height:46px;font-size:15px;padding:10px 16px;white-space:nowrap}
 .flow-nav{display:flex;justify-content:space-between}
 .flow-end{text-align:center;display:grid;gap:12px;padding-top:40px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -292,10 +294,13 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    <div class="flow-pic"><img id="flowImg" alt=""></div>
    <p class="flow-name" id="flowName"></p>
    <p class="flow-meta" id="flowMeta"></p>
-   <button type="button" class="mini copyname" id="flowCopy">نسخ الاسم</button>
+   <div class="copybox">
+    <input type="text" id="flowNameBox" readonly aria-label="اسم الشخص للنسخ">
+    <button type="button" class="btn" id="flowCopy">نسخ الاسم</button>
+   </div>
    <ol class="flow-steps">
     <li>اضغط «حفظ في الألبوم» ثم اختر «حفظ الصورة».</li>
-    <li>اضغط «نسخ الاسم».</li>
+    <li>اضغط «نسخ الاسم». وإذا ما نسخ، اضغط مطولاً على الاسم في الخانة واختر «نسخ».</li>
     <li>في «شجرتنا» افتح المعرض، وأضف آخر صورة في الألبوم، والصق الاسم.</li>
     <li>ارجع هنا واضغط «تم، التالي».</li>
    </ol>
@@ -657,6 +662,7 @@ async function showFlow(){
   $("flowImg").src = photoUrl(r);
   $("flowName").textContent = fullName(r.first_name, r.father, r.grandfather, r.family_name);
   $("flowMeta").textContent = [r.kunya, r.deceased ? "رحمه الله" : ""].filter(Boolean).join(" · ");
+  $("flowNameBox").value = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` (${r.kunya})` : "");
   $("flowPrev").disabled = qi === 0;
   $("flowNext").textContent = r.uploaded ? "✓ مرفوعة، التالي" : "✓ تم رفعها، التالي";
   const btn = $("flowSave"); qFile = null; btn.disabled = true; btn.textContent = "جارٍ تجهيز الصورة…";
@@ -684,13 +690,20 @@ $("flowNext").addEventListener("click", async () => {
   }
   qi++; showFlow(); window.scrollTo(0, 0); $("flow").scrollTop = 0;
 });
-$("flowCopy").addEventListener("click", async () => {
-  const r = queue[qi], b = $("flowCopy"); if (!r) return;
-  const t = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` (${r.kunya})` : "");
-  try { await navigator.clipboard.writeText(t); b.textContent = "✓ نُسخ الاسم"; }
-  catch { b.textContent = "تعذّر النسخ، اكتب الاسم يدوياً"; }
-  setTimeout(() => b.textContent = "نسخ الاسم", 2000);
-});
+/* نسخ الاسم: الطريقة القديمة أولاً لأنها تعمل داخل متصفح الواتساب، ثم الحديثة */
+function copyName(){
+  const box = $("flowNameBox"), b = $("flowCopy");
+  box.removeAttribute("readonly");
+  box.focus(); box.setSelectionRange(0, box.value.length); box.select();
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch {}
+  box.setAttribute("readonly", "");
+  if (!ok && navigator.clipboard) navigator.clipboard.writeText(box.value).then(() => { b.textContent = "✓ نُسخ"; }).catch(() => {});
+  b.textContent = ok ? "✓ نُسخ" : "انسخه يدوياً";
+  setTimeout(() => b.textContent = "نسخ الاسم", 2200);
+}
+$("flowCopy").addEventListener("click", copyName);
+$("flowNameBox").addEventListener("focus", e => e.target.select());
 $("flowSkip").addEventListener("click", () => { qi++; showFlow(); });
 $("flowPrev").addEventListener("click", () => { if (qi > 0) { qi--; showFlow(); } });
 
