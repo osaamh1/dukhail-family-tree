@@ -107,6 +107,7 @@ input[type=text]:focus,input[type=password]:focus{outline:none;border-color:var(
 .flow-meta{text-align:center;color:var(--gold);font-weight:700;margin:-6px 0 0;min-height:1em}
 .flow-steps{margin:0;padding:12px 30px 12px 14px;background:var(--panel);border-radius:12px;font-size:14px;color:var(--mute);display:grid;gap:4px}
 .done-btn{background:var(--gold);color:#1b1305}
+.copyname{justify-self:center;font-size:14px;padding:8px 18px}
 .flow-nav{display:flex;justify-content:space-between}
 .flow-end{text-align:center;display:grid;gap:12px;padding-top:40px}
 .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -291,9 +292,11 @@ footer{color:var(--mute);font-size:13px;text-align:center}
    <div class="flow-pic"><img id="flowImg" alt=""></div>
    <p class="flow-name" id="flowName"></p>
    <p class="flow-meta" id="flowMeta"></p>
+   <button type="button" class="mini copyname" id="flowCopy">نسخ الاسم</button>
    <ol class="flow-steps">
     <li>اضغط «حفظ في الألبوم» ثم اختر «حفظ الصورة».</li>
-    <li>افتح «شجرتنا» وأضف آخر صورة في الألبوم لهذا الشخص.</li>
+    <li>اضغط «نسخ الاسم».</li>
+    <li>في «شجرتنا» افتح المعرض، وأضف آخر صورة في الألبوم، والصق الاسم.</li>
     <li>ارجع هنا واضغط «تم، التالي».</li>
    </ol>
    <button type="button" class="btn" id="flowSave">حفظ في الألبوم</button>
@@ -680,6 +683,13 @@ $("flowNext").addEventListener("click", async () => {
     b.disabled = false;
   }
   qi++; showFlow(); window.scrollTo(0, 0); $("flow").scrollTop = 0;
+});
+$("flowCopy").addEventListener("click", async () => {
+  const r = queue[qi], b = $("flowCopy"); if (!r) return;
+  const t = fullName(r.first_name, r.father, r.grandfather, r.family_name) + (r.kunya ? ` (${r.kunya})` : "");
+  try { await navigator.clipboard.writeText(t); b.textContent = "✓ نُسخ الاسم"; }
+  catch { b.textContent = "تعذّر النسخ، اكتب الاسم يدوياً"; }
+  setTimeout(() => b.textContent = "نسخ الاسم", 2000);
 });
 $("flowSkip").addEventListener("click", () => { qi++; showFlow(); });
 $("flowPrev").addEventListener("click", () => { if (qi > 0) { qi--; showFlow(); } });
